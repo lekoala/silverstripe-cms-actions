@@ -54,7 +54,7 @@
     "scripts": {
         "lint": "phpcs src/ tests/",
         "lint-clean": "phpcbf src/ tests/",
-        "test": "phpunit -v"
+        "test": "phpunit"
     },
     "minimum-stability": "dev",
     "prefer-stable": true
