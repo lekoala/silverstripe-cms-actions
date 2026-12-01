@@ -18,10 +18,24 @@ For those of you missing betterbuttons :-) Because let's face it, adding custom 
 
 ## How does it work ?
 
-Well it's actually quite simple. First of all, we improve the `GridFieldItemRequest` with our `ActionsGridFieldItemRequest`.
+Well it's actually quite simple. First of all, we improve the `GridFieldDetailForm_ItemRequest` with our `ActionsGridFieldItemRequest`.
 This is heavily inspired by betterbuttons module. Thanks to this extension, our actions defined in `getCMSActions` will appear properly.
 
 Then, we forward our requests to the model (a button declared on Member call the ItemRequest handler which forwards the action to the Member model).
+
+### Custom GridField item requests
+
+The extension is configured on `SilverStripe\Forms\GridField\GridFieldDetailForm_ItemRequest`. Custom item request classes that extend it normally inherit the extension.
+
+If a module uses its own item request class and buttons or modals are displayed but submitting them never calls the action on the record, apply the extension explicitly to the concrete class:
+
+```yml
+SilverShop\Forms\GridField\OrderGridFieldDetailForm_ItemRequest:
+  extensions:
+    - LeKoala\CmsActions\ActionsGridFieldItemRequest
+```
+
+Flush the config cache after changing this YAML. This is safe even when the class already inherits the extension, since SilverStripe only keeps one instance of it. If the class does not extend `GridFieldDetailForm_ItemRequest`, it must still expose a compatible item request API (notably `ItemEditForm`, `doSave`, and access to the record), otherwise custom actions cannot be forwarded properly.
 
 We can declare things in two functions:
 
