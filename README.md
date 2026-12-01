@@ -35,7 +35,7 @@ SilverShop\Forms\GridField\OrderGridFieldDetailForm_ItemRequest:
     - LeKoala\CmsActions\ActionsGridFieldItemRequest
 ```
 
-Flush the config cache after changing this YAML. This is safe even when the class already inherits the extension, since SilverStripe only keeps one instance of it. If the class does not extend `GridFieldDetailForm_ItemRequest`, it must still expose a compatible item request API (notably `ItemEditForm`, `doSave`, and access to the record), otherwise custom actions cannot be forwarded properly.
+Flush the config cache after changing this YAML. This is safe even when the class already inherits the extension. If the class does not extend `GridFieldDetailForm_ItemRequest`, it must still expose the same basic item request API (notably `ItemEditForm()` and the current `$record`; `doSave()` is also required for save-and-close and save-and-prev/next), otherwise custom actions cannot be forwarded properly.
 
 We can declare things in two functions:
 
