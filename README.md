@@ -128,6 +128,25 @@ CustomLink use by default ajax navigation. You can use `setNoAjax(true)` to prev
 CustomLink can open links in a new window. You can use `setNewWindow(true)` to enable this.
 CustomLink calls by default an action on the model matching its name. But really you can point it to anything, even an external link using `setLink('https//www.silverstripe.org')`.
 
+#### Disabled links
+
+Unlike `CustomAction`, a `CustomLink` remains clickable in a readonly form by default: links often target downloads or other read-only actions that should stay available when `canEdit()` returns false.
+
+You can explicitly disable a link with `setDisabled(true)`. It will render without `href`, with the `disabled` class, `aria-disabled="true"`, and `tabindex="-1"`.
+
+If you want readonly forms (for example when `canEdit()` returns false) to disable links as well, opt in globally:
+
+```yml
+LeKoala\CmsActions\CustomLink:
+  disable_on_readonly: true
+```
+
+Or opt in per link:
+
+```php
+$downloadExcelReport->setDisableOnReadonly(true);
+```
+
 #### Confirm actions
 
 If an action is potentially dangerous or avoid misclicks, you can set a confirmation message using `setConfirmation('Are you sure')` or simply pass `true` for a generic message.

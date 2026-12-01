@@ -18,6 +18,22 @@ class CustomLink extends LiteralField
     use ProgressiveAction;
 
     /**
+     * Whether readonly links should render as disabled.
+     *
+     * This is opt-in because links often target downloads or other read-only actions
+     * that should remain available when a record cannot be edited.
+     *
+     * @config
+     * @var bool
+     */
+    private static $disable_on_readonly = false;
+
+    /**
+     * @var bool|null
+     */
+    protected $disableOnReadonly = null;
+
+    /**
      * @var boolean
      */
     protected $noAjax = false;
@@ -71,13 +87,22 @@ class CustomLink extends LiteralField
             $classes[] = 'no-ajax';
         }
 
+        $attrs = [];
+        $isDisabled = $this->isEffectivelyDisabled();
+        if (!$isDisabled) {
+            $attrs[] = sprintf('href="%s"', $link);
+        }
+        if ($isDisabled) {
+            $classes[] = 'disabled';
+            $attrs[] = 'aria-disabled="true"';
+            $attrs[] = 'tabindex="-1"';
+        }
+
         if ($this->buttonIcon) {
             $classes[] = "font-icon";
             $classes[] = sprintf('font-icon-%s', $this->buttonIcon);
             $classes[] = "btn-mobile-collapse";
         }
-
-        $attrs = [];
 
         // note: links with target are never submitted through ajax
         if ($this->newWindow) {
@@ -107,8 +132,7 @@ class CustomLink extends LiteralField
         }
 
         $content = sprintf(
-            '<a href="%s" class="%s" %s>%s<span class="btn__title">%s</span></a>',
-            $link,
+            '<a class="%s" %s>%s<span class="btn__title">%s</span></a>',
             implode(' ', $classes),
             implode(' ', $attrs),
             $lastIcon,
@@ -117,6 +141,42 @@ class CustomLink extends LiteralField
         $this->content = $content;
 
         return parent::FieldHolder();
+    }
+
+    /**
+     * Whether this link should render as disabled when the form is readonly.
+     *
+     * An instance value takes precedence over the disable_on_readonly config.
+     *
+     * @return bool
+     */
+    public function getDisableOnReadonly()
+    {
+        if ($this->disableOnReadonly !== null) {
+            return $this->disableOnReadonly;
+        }
+        return (bool) static::config()->get('disable_on_readonly');
+    }
+
+    /**
+     * Set whether this link should render as disabled when the form is readonly.
+     *
+     * @param bool $disableOnReadonly
+     * @return $this
+     */
+    public function setDisableOnReadonly($disableOnReadonly)
+    {
+        $this->disableOnReadonly = (bool) $disableOnReadonly;
+
+        return $this;
+    }
+
+    /**
+     * @return bool
+     */
+    protected function isEffectivelyDisabled()
+    {
+        return $this->isDisabled() || ($this->isReadonly() && $this->getDisableOnReadonly());
     }
 
     /**
