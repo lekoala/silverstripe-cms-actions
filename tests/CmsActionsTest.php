@@ -221,6 +221,30 @@ class CmsActionsTest extends SapphireTest
         $this->assertEquals('Do test', $customLink->getTitle());
     }
 
+    public function testCustomLinkDisabledRendering()
+    {
+        $customLink = new CustomLink('doTest');
+        $customLink->setDisabled(true);
+        $html = (string) $customLink->FieldHolder();
+
+        $this->assertStringContainsString('disabled', $html);
+        $this->assertStringContainsString('aria-disabled="true"', $html);
+        $this->assertStringContainsString('tabindex="-1"', $html);
+        $this->assertStringNotContainsString('href=', $html);
+    }
+
+    public function testCustomLinkReadonlyRenderingIsOptIn()
+    {
+        $customLink = new CustomLink('doTest');
+        $customLink->setReadonly(true);
+        $html = (string) $customLink->FieldHolder();
+        $this->assertStringNotContainsString('aria-disabled="true"', $html);
+
+        $customLink->setDisableOnReadonly(true);
+        $html = (string) $customLink->FieldHolder();
+        $this->assertStringContainsString('aria-disabled="true"', $html);
+    }
+
     public function testConfirmationMessage()
     {
         $customLink = new CustomLink('doTest');

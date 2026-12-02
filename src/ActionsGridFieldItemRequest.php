@@ -197,8 +197,9 @@ class ActionsGridFieldItemRequest extends Extension
                 $action = $FormActions->fieldByName($CMSAction->getName());
 
                 if ($action) {
-                    // If it has been made readonly, revert
-                    if ($CMSAction->isReadonly() != $action->isReadonly()) {
+                    // If it has been made readonly, revert unless the action explicitly opts into readonly disabling
+                    $preserveReadonly = $action instanceof CustomLink && $action->getDisableOnReadonly();
+                    if (!$preserveReadonly && $CMSAction->isReadonly() != $action->isReadonly()) {
                         $FormActions->replaceField($action->getName(), $action->setReadonly($CMSAction->isReadonly()));
                     }
                 }
