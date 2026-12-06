@@ -695,6 +695,9 @@ class ActionsGridFieldItemRequest extends Extension
             $record = SiteConfig::current_site_config();
         } elseif (!empty($data['ClassName']) && !empty($data['ID'])) {
             $record = DataObject::get($data['ClassName'])->byID($data['ID']);
+            if ($record && !$record->canEdit()) {
+                return $this->getOwner()->httpError(403, 'You cannot edit this record');
+            }
         } elseif ($controller->hasMethod("getRecord")) {
             // LeftAndMain requires an id
             if ($controller instanceof LeftAndMain && !empty($data['ID'])) {
